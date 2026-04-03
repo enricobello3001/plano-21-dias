@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plano 21 Dias</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#0a0a0a;--dark:#111;--card:#161616;--border:#222;
+  --gold:#C9A84C;--gold-dim:#8a6f30;--white:#F0EDE6;--muted:#666;
+  --green:#4CAF7D;--red:#C94C4C;--blue:#4C7AC9;--ice:#4CC9C9;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--black);color:var(--white);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.6;min-height:100vh;}
+.container{max-width:820px;margin:0 auto;padding:0 16px 80px;}
+
+.header{padding:40px 0 24px;border-bottom:1px solid var(--border);margin-bottom:24px;}
+.header-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.3em;color:var(--gold);text-transform:uppercase;margin-bottom:10px;}
+.header h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(42px,9vw,78px);line-height:0.9;margin-bottom:12px;}
+.header h1 span{color:var(--gold);}
+.badges{display:flex;gap:6px;flex-wrap:wrap;}
+.badge{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;color:var(--muted);padding:4px 10px;border:1px solid var(--border);border-radius:2px;text-transform:uppercase;}
+.badge b{color:var(--gold);}
+
+.nav{display:flex;gap:2px;margin-bottom:22px;background:var(--dark);border:1px solid var(--border);border-radius:4px;padding:3px;flex-wrap:wrap;}
+.nav-btn{flex:1;min-width:55px;padding:8px 5px;background:transparent;border:none;color:var(--muted);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;border-radius:2px;transition:all 0.15s;}
+.nav-btn.active{background:var(--gold);color:var(--black);font-weight:600;}
+.nav-btn:hover:not(.active){color:var(--white);background:var(--border);}
+
+.view{display:none;}
+.view.active{display:block;animation:fadeUp 0.3s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* DAY GRID */
+.month-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.25em;color:var(--gold-dim);text-transform:uppercase;margin-bottom:8px;}
+.day-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:18px;}
+.day-dot{aspect-ratio:1;background:var(--card);border:1px solid var(--border);border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all 0.15s;user-select:none;}
+.day-dot:hover{border-color:var(--gold-dim);}
+.day-dot.selected{border-color:var(--gold);background:#1f1700;}
+.day-dot.completed{background:#0d1f0d;border-color:var(--green);}
+.day-dot.completed .dn{color:var(--green);}
+.dn{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--muted);line-height:1;}
+.dd{font-family:'DM Mono',monospace;font-size:8px;color:var(--gold-dim);margin-top:1px;}
+.dc{font-size:9px;color:var(--green);margin-top:1px;height:10px;}
+
+/* PROGRESS */
+.prog-wrap{margin-bottom:18px;}
+.prog-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--gold-dim),var(--gold));border-radius:2px;width:0%;transition:width 0.4s ease;}
+.prog-text{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-top:5px;display:flex;justify-content:space-between;}
+
+/* DAY DETAIL */
+.day-detail{background:var(--card);border:1px solid var(--border);border-radius:4px;overflow:hidden;}
+.day-head{padding:16px 20px;background:var(--dark);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+.day-title{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--gold);line-height:1;}
+.day-sub{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-top:2px;}
+.done-btn{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;padding:6px 14px;border-radius:2px;border:1px solid var(--green);color:var(--green);background:transparent;cursor:pointer;text-transform:uppercase;transition:all 0.15s;}
+.done-btn.done{background:var(--green);color:var(--black);}
+
+.sec-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.25em;color:var(--gold-dim);text-transform:uppercase;padding:12px 20px 7px;border-top:1px solid var(--border);}
+
+/* CHECKLIST */
+.chk{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:10px;padding:10px 20px;border-bottom:1px solid #1a1a1a;cursor:pointer;transition:background 0.1s;user-select:none;}
+.chk:hover{background:#1c1c1c;}
+.chk:last-child{border-bottom:none;}
+.chk-box{width:26px;height:26px;border-radius:3px;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:13px;transition:all 0.15s;flex-shrink:0;}
+.chk.done .chk-box{background:var(--green);border-color:var(--green);color:#000;}
+.chk.done .ct{text-decoration:line-through;opacity:0.38;}
+.ct{font-size:13px;font-weight:500;color:var(--white);display:block;margin-bottom:1px;}
+.cs{font-size:11px;color:var(--muted);}
+.tag{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:0.07em;padding:2px 6px;border-radius:2px;text-transform:uppercase;white-space:nowrap;}
+.t-body{background:#1a2a1a;color:var(--green);border:1px solid #2a4a2a;}
+.t-mind{background:#1a1a2a;color:var(--blue);border:1px solid #2a2a4a;}
+.t-fuel{background:#2a1f0a;color:var(--gold);border:1px solid #3a2a0a;}
+.t-spirit{background:#2a1a2a;color:#C97AC9;border:1px solid #3a2a3a;}
+.t-learn{background:#0a1f2a;color:#4ABBC9;border:1px solid #0a2f3a;}
+.t-rest{background:#1a1a1a;color:var(--muted);border:1px solid #2a2a2a;}
+.t-ice{background:#0a2a2a;color:var(--ice);border:1px solid #0a3a3a;}
+.t-sauna{background:#2a1a0a;color:#C98A4C;border:1px solid #3a2a0a;}
+.t-jj{background:#1a0a1a;color:#C94C9A;border:1px solid #2a0a2a;}
+.t-no{background:#2a0a0a;color:var(--red);border:1px solid #3a1a1a;}
+.t-opt{background:#1a1a0a;color:#9AC94C;border:1px solid #2a2a0a;}
+
+/* JJ DIARY */
+.jj-diary{padding:16px 20px;border-top:1px solid var(--border);}
+.jj-diary-title{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.25em;color:var(--gold);text-transform:uppercase;margin-bottom:14px;}
+
+.diary-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.diary-field{display:flex;flex-direction:column;gap:5px;}
+.diary-field.full{grid-column:1/-1;}
+.diary-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.15em;color:var(--muted);text-transform:uppercase;}
+
+.diary-textarea{
+  background:#0f0f0f;border:1px solid var(--border);border-radius:3px;
+  color:var(--white);font-family:'DM Sans',sans-serif;font-size:12.5px;
+  padding:9px 12px;resize:vertical;min-height:60px;line-height:1.5;
+  transition:border-color 0.15s;outline:none;
+}
+.diary-textarea:focus{border-color:var(--gold-dim);}
+.diary-textarea::placeholder{color:#333;}
+
+/* RATING */
+.rating-wrap{display:flex;gap:5px;flex-wrap:wrap;}
+.rating-btn{
+  width:36px;height:36px;background:#0f0f0f;border:1px solid var(--border);
+  border-radius:3px;color:var(--muted);font-family:'DM Mono',monospace;font-size:12px;
+  cursor:pointer;transition:all 0.15s;display:flex;align-items:center;justify-content:center;
+}
+.rating-btn:hover{border-color:var(--gold-dim);color:var(--white);}
+.rating-btn.selected{background:var(--gold);border-color:var(--gold);color:var(--black);font-weight:700;}
+
+.save-btn{
+  margin-top:12px;width:100%;padding:10px;
+  background:transparent;border:1px solid var(--gold-dim);
+  color:var(--gold);font-family:'DM Mono',monospace;font-size:10px;
+  letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;border-radius:3px;
+  transition:all 0.15s;
+}
+.save-btn:hover{background:var(--gold);color:var(--black);}
+.save-confirm{font-family:'DM Mono',monospace;font-size:10px;color:var(--green);margin-top:6px;opacity:0;transition:opacity 0.3s;text-align:center;}
+.save-confirm.show{opacity:1;}
+
+/* DAY NAV */
+.day-nav{display:flex;gap:8px;margin-top:14px;}
+.day-nav-btn{flex:1;padding:10px;background:var(--card);border:1px solid var(--border);color:var(--muted);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;border-radius:2px;transition:all 0.15s;text-align:center;}
+.day-nav-btn:hover{border-color:var(--gold-dim);color:var(--white);}
+.day-nav-btn:disabled{opacity:0.25;cursor:default;}
+
+/* REFERENCE */
+.ref-sec{margin-bottom:22px;}
+.ref-title{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.25em;color:var(--gold-dim);text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border);}
+.ref-item{padding:12px 16px;background:var(--card);border:1px solid var(--border);border-radius:2px;margin-bottom:2px;}
+.ref-item-t{font-size:13px;font-weight:600;color:var(--white);margin-bottom:2px;}
+.ref-item-s{font-size:11.5px;color:var(--muted);line-height:1.6;}
+.ref-cols{display:grid;grid-template-columns:1fr 1fr;gap:2px;}
+.g-col{background:var(--card);border:1px solid var(--border);border-radius:2px;overflow:hidden;}
+.g-head{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.2em;text-transform:uppercase;padding:7px 12px;background:var(--dark);color:var(--gold);border-bottom:1px solid var(--border);}
+.g-body{padding:8px 12px;}
+.g-item{font-size:12px;color:var(--white);padding:3px 0;border-bottom:1px solid #1a1a1a;display:flex;align-items:center;gap:6px;cursor:pointer;}
+.g-item:last-child{border-bottom:none;}
+.g-item::before{content:'·';color:var(--gold-dim);font-size:14px;flex-shrink:0;}
+.g-item.checked{opacity:0.35;text-decoration:line-through;}
+.g-item.checked::before{content:'✓';color:var(--green);}
+.rule-row{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;background:var(--card);border:1px solid var(--border);border-radius:2px;margin-bottom:2px;}
+.rule-n{font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--gold-dim);line-height:1;flex-shrink:0;width:24px;}
+.rule-t{font-size:13px;color:var(--white);padding-top:3px;line-height:1.5;}
+.rule-t b{color:var(--gold);}
+.supp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:2px;}
+.supp-card{padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:2px;}
+.supp-name{font-size:12px;font-weight:600;color:var(--gold);margin-bottom:2px;}
+.supp-dose{font-family:'DM Mono',monospace;font-size:10px;color:var(--white);margin-bottom:2px;}
+.supp-when{font-size:10.5px;color:var(--muted);}
+.thermal-block{padding:14px 16px;background:var(--card);border:1px solid var(--border);border-radius:2px;margin-bottom:2px;}
+.thermal-t{font-size:13px;font-weight:600;color:var(--white);margin-bottom:3px;}
+.thermal-sub{font-family:'DM Mono',monospace;font-size:10px;color:var(--gold);letter-spacing:0.08em;margin-bottom:7px;}
+.thermal-step{font-size:12px;color:var(--muted);padding:3px 0;border-bottom:1px solid #1a1a1a;line-height:1.5;}
+.thermal-step:last-child{border-bottom:none;}
+.thermal-note{font-size:11px;margin-top:8px;padding:7px 12px;border-radius:2px;}
+.note-ice{color:var(--ice);background:#0a2a2a;border:1px solid #0a3a3a;}
+.note-warn{color:var(--gold);background:#1f1700;border:1px solid #3a2a0a;}
+
+@media(max-width:540px){
+  .ref-cols{grid-template-columns:1fr;}
+  .chk{grid-template-columns:40px 1fr;}.tag{display:none;}
+  .diary-row{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+  <div class="header-label">Protocolo Pessoal · 2026</div>
+  <h1>PLANO <span>21 DIAS</span></h1>
+  <div class="badges">
+    <div class="badge">Início <b>06 ABR</b></div>
+    <div class="badge">Fim <b>26 ABR</b></div>
+    <div class="badge">Acordar <b>07:00</b></div>
+    <div class="badge">JJ <b>Seg·Qua·Sex 12:30 · Sáb 11:00</b></div>
+    <div class="badge">Ice Bath <b>Seg·Qua·Sex pós JJ</b></div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="showView('dias',this)">📅 Dias</button>
+  <button class="nav-btn" onclick="showView('regras',this)">⚡ Regras</button>
+  <button class="nav-btn" onclick="showView('suplementos',this)">💊 Suplementos</button>
+  <button class="nav-btn" onclick="showView('mercado',this)">🛒 Mercado</button>
+  <button class="nav-btn" onclick="showView('termico',this)">🌡 Térmico</button>
+</div>
+
+<!-- ====== DIAS ====== -->
+<div class="view active" id="view-dias">
+  <div class="prog-wrap">
+    <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+    <div class="prog-text"><span id="progText">0 de 21 dias completos</span><span id="progPct">0%</span></div>
+  </div>
+  <div class="month-label">Abril 2026 — selecione o dia</div>
+  <div class="day-grid" id="dayGrid"></div>
+  <div class="day-detail" id="dayDetail"></div>
+  <div class="day-nav">
+    <button class="day-nav-btn" id="btnPrev" onclick="navigateDay(-1)">← Anterior</button>
+    <button class="day-nav-btn" id="btnNext" onclick="navigateDay(1)">Próximo →</button>
+  </div>
+</div>
+
+<!-- ====== REGRAS ====== -->
+<div class="view" id="view-regras">
+  <div class="ref-sec">
+    <div class="ref-title">7 Regras Absolutas — Zero Negociação</div>
+    <div class="rule-row"><div class="rule-n">1</div><div class="rule-t"><b>Zero açúcar</b> — 21 dias sem exceção. Nibs de cacau e frutas inteiras quando bater o doce.</div></div>
+    <div class="rule-row"><div class="rule-n">2</div><div class="rule-t"><b>Zero álcool</b> — tóxico direto para células de Leydig. Destrói sono profundo e T.</div></div>
+    <div class="rule-row"><div class="rule-n">3</div><div class="rule-t"><b>Zero tabaco</b> — você já fuma pouco. 21 dias contínuos sem nenhum.</div></div>
+    <div class="rule-row"><div class="rule-n">4</div><div class="rule-t"><b>Zero pornografia</b> — dessensibiliza dopamina, reduz T livre e drive real. 21 dias de abstinência total para recalibrar o sistema de recompensa.</div></div>
+    <div class="rule-row"><div class="rule-n">5</div><div class="rule-t"><b>Zero scroll passivo</b> — redes sociais apenas com intenção e tempo definido.</div></div>
+    <div class="rule-row"><div class="rule-n">6</div><div class="rule-t"><b>07:00h fixo todo dia</b> — inclusive sábado e domingo. Âncora do circadiano e da T noturna.</div></div>
+    <div class="rule-row"><div class="rule-n">7</div><div class="rule-t"><b>Fígado de boi 2x por semana</b> — acebolado, mal passado. Multivitamínico natural.</div></div>
+  </div>
+  <div class="ref-sec">
+    <div class="ref-title">Por que zero pornografia?</div>
+    <div class="ref-item"><div class="ref-item-t">Sequestra a dopamina</div><div class="ref-item-s">Neuroimagem mostra padrão idêntico ao de dependência química. Cada sessão dessensibiliza receptores D2, reduzindo motivação em conquistas reais.</div></div>
+    <div class="ref-item"><div class="ref-item-t">Reduz T livre indiretamente</div><div class="ref-item-s">Pico de dopamina artificial seguido de colapso eleva prolactina e cortisol — ambos suprimem testosterona livre cronicamente.</div></div>
+    <div class="ref-item"><div class="ref-item-t">Destrói o drive real</div><div class="ref-item-s">Drive para conquistar, construir e competir depende de dopamina de antecipação. Abstinência recalibra esse sistema em 2-3 semanas.</div></div>
+    <div class="ref-item"><div class="ref-item-t">Estudo do dia 7</div><div class="ref-item-s">Pesquisa chinesa mostrou pico de T de 45% acima da linha de base no 7º dia de abstinência. A linha de base sobe com o tempo sem o hábito.</div></div>
+  </div>
+</div>
+
+<!-- ====== SUPLEMENTOS ====== -->
+<div class="view" id="view-suplementos">
+  <div class="ref-sec">
+    <div class="ref-title">Protocolo de Suplementação</div>
+    <div class="supp-grid">
+      <div class="supp-card"><div class="supp-name">Vitamina D3 + K2</div><div class="supp-dose">5.000 UI + 100mcg</div><div class="supp-when">Manhã, com refeição gordurosa</div></div>
+      <div class="supp-card"><div class="supp-name">Magnésio Glicinato</div><div class="supp-dose">400mg</div><div class="supp-when">Noite, 1h antes de dormir</div></div>
+      <div class="supp-card"><div class="supp-name">Ashwagandha KSM-66</div><div class="supp-dose">600mg</div><div class="supp-when">Noite, junto com magnésio</div></div>
+      <div class="supp-card"><div class="supp-name">Ômega-3</div><div class="supp-dose">2-3g EPA+DHA</div><div class="supp-when">Com refeição principal</div></div>
+      <div class="supp-card"><div class="supp-name">Zinco quelato</div><div class="supp-dose">25-30mg</div><div class="supp-when">Com refeição, longe do cobre</div></div>
+      <div class="supp-card"><div class="supp-name">Creatina</div><div class="supp-dose">5g</div><div class="supp-when">Qualquer horário, diário</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== MERCADO ====== -->
+<div class="view" id="view-mercado">
+  <div class="ref-sec">
+    <div class="ref-title">Lista Semanal — clique para riscar</div>
+    <div class="ref-cols">
+      <div class="g-col"><div class="g-head">Carnes e Ovos</div><div class="g-body">
+        <div class="g-item" onclick="this.classList.toggle('checked')">Ovos inteiros — 2 dúzias</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Carne bovina — 1kg</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Fígado de boi — 400g</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Frango filé — 800g</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Salmão — 400g</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Sardinha em lata — 4 latas</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Atum em lata — 3 latas</div>
+      </div></div>
+      <div class="g-col"><div class="g-head">Laticínios</div><div class="g-body">
+        <div class="g-item" onclick="this.classList.toggle('checked')">Iogurte grego s/ açúcar — 4 potes</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Manteiga sem sal — 1 tablete</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Queijo colonial — 200g</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Whey protein — checar estoque</div>
+      </div></div>
+      <div class="g-col"><div class="g-head">Gorduras</div><div class="g-body">
+        <div class="g-item" onclick="this.classList.toggle('checked')">Azeite extra virgem — 1 garrafa</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Abacate — 4 unidades</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Castanha do Pará — 200g</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Castanha de caju — 150g</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Amêndoas — 150g</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Óleo de coco — 1 pote</div>
+      </div></div>
+      <div class="g-col"><div class="g-head">Cacau e Sementes</div><div class="g-body">
+        <div class="g-item" onclick="this.classList.toggle('checked')">Nibs de cacau — 200g</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Cacau 100% em pó — 200g</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Tâmaras — 200g</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Sementes de abóbora — 150g</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Linhaça dourada — 200g</div>
+      </div></div>
+      <div class="g-col"><div class="g-head">Carboidratos</div><div class="g-body">
+        <div class="g-item" onclick="this.classList.toggle('checked')">Batata doce — 1,5kg</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Arroz branco — 1kg</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Aveia em flocos — 500g</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Banana — 1 cacho</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Mandioca — 500g</div>
+      </div></div>
+      <div class="g-col"><div class="g-head">Vegetais e Frutas</div><div class="g-body">
+        <div class="g-item" onclick="this.classList.toggle('checked')">Espinafre — 2 maços</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Couve — 2 maços</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Brócolis — 2 unidades</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Cebola — 1kg</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Alho — 1 cabeça</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Morango — 2 caixinhas</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Kiwi — 6 unidades</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Limão — 6 unidades</div>
+      </div></div>
+      <div class="g-col"><div class="g-head">Bebidas</div><div class="g-body">
+        <div class="g-item" onclick="this.classList.toggle('checked')">Café moído — 250g</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Chá verde — 1 caixa</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Chá de gengibre — 1 caixa</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Água mineral — 6L</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Kombucha s/ açúcar — 2 unid</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Sal do Himalaia</div>
+      </div></div>
+      <div class="g-col"><div class="g-head">Temperos</div><div class="g-body">
+        <div class="g-item" onclick="this.classList.toggle('checked')">Gengibre fresco — 1 raiz</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Canela em pó</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Cúrcuma</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Pimenta preta</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Vinagre de maçã</div>
+      </div></div>
+    </div>
+  </div>
+  <div class="ref-sec">
+    <div class="ref-title">Suplementos — comprar antes do dia 06/04</div>
+    <div class="ref-cols">
+      <div class="g-col"><div class="g-head">Suplementos</div><div class="g-body">
+        <div class="g-item" onclick="this.classList.toggle('checked')">Vitamina D3 5.000 UI + K2</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Magnésio Glicinato 400mg</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Ashwagandha KSM-66 600mg</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Ômega-3 EPA+DHA</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Zinco quelato 25-30mg</div>
+        <div class="g-item" onclick="this.classList.toggle('checked')">Creatina monohidratada</div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== TERMICO ====== -->
+<div class="view" id="view-termico">
+  <div class="ref-sec">
+    <div class="ref-title">Resumo semanal térmico</div>
+    <div class="ref-item"><div class="ref-item-t">Seg · Qua · Sex — JJ 12:30</div><div class="ref-item-s">Banho frio manhã (07:35) → JJ → Sauna 2×15 min → <b style="color:var(--ice)">Ice bath 3-4 min</b> → Banho frio final</div></div>
+    <div class="ref-item"><div class="ref-item-t">Sáb — JJ 11:00</div><div class="ref-item-s">Banho frio manhã (07:35) → JJ → Sauna 2×15 min → Banho frio final (sem ice bath)</div></div>
+    <div class="ref-item"><div class="ref-item-t">Ter · Qui — Musculação</div><div class="ref-item-s">Banho frio manhã (07:35) apenas. Sem ice bath — não interferir no anabolismo pós-treino de força.</div></div>
+    <div class="ref-item"><div class="ref-item-t">Dom — Descanso</div><div class="ref-item-s">Banho frio manhã (07:35) apenas.</div></div>
+  </div>
+  <div class="ref-sec">
+    <div class="ref-title">🚿 Banho Frio — Todo dia 07:35</div>
+    <div class="thermal-block">
+      <div class="thermal-sub">2-3 MIN · 15-20°C · SEM EXCEÇÃO</div>
+      <div class="thermal-step">1. Banho quente normal por 3-5 min</div>
+      <div class="thermal-step">2. Virar para frio total — aguentar 2-3 min sem sair</div>
+      <div class="thermal-step">3. Não secar imediatamente — corpo reaquece sozinho</div>
+      <div class="thermal-note note-ice">Semana 1: 2 min · Semana 2: 3 min · Semana 3: 3+ min · Norepinefrina +200-300%</div>
+    </div>
+  </div>
+  <div class="ref-sec">
+    <div class="ref-title">🔥 Sauna — Seg · Qua · Sex · Sáb pós JJ</div>
+    <div class="thermal-block">
+      <div class="thermal-sub">80-100°C · 2 ROUNDS × 15 MIN · TERMINAR NO FRIO</div>
+      <div class="thermal-step">1. Round 1: 15 min a 80-100°C</div>
+      <div class="thermal-step">2. Saída: 5 min de resfriamento</div>
+      <div class="thermal-step">3. Round 2: mais 15 min</div>
+      <div class="thermal-step">4. Ice bath (Seg/Qua/Sex) ou banho frio (Sáb) — SEMPRE terminar no frio</div>
+      <div class="thermal-note note-ice">GH +200-300% · Recuperação acelerada · Detox · Elevação de T · 4x/semana</div>
+    </div>
+  </div>
+  <div class="ref-sec">
+    <div class="ref-title">🧊 Ice Bath — Seg · Qua · Sex pós sauna</div>
+    <div class="thermal-block">
+      <div class="thermal-sub">8-12°C · 3-4 MIN · META: 9-12 MIN/SEMANA</div>
+      <div class="thermal-step">1. Banheira com água + gelo a 8-12°C</div>
+      <div class="thermal-step">2. Entrar devagar — respiração controlada, não hiperventile</div>
+      <div class="thermal-step">3. Semana 1: 2 min · Semana 2: 3 min · Semana 3: 4 min</div>
+      <div class="thermal-step">4. Posicionado APÓS sauna — contraste térmico máximo</div>
+      <div class="thermal-note note-warn">⚠ Sábado: sem ice bath. Só banho frio normal pós-sauna.</div>
+      <div class="thermal-note note-ice" style="margin-top:4px;">Norepinefrina +300-500% · Dopamina sustentada · Anti-inflamação · 3x/semana</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+const START = new Date(2026, 3, 6);
+const KEY_DONE   = 'p21_done_v6';
+const KEY_CHECKS = 'p21_checks_v6';
+const KEY_DIARY  = 'p21_diary_v6';
+
+let completedDays = JSON.parse(localStorage.getItem(KEY_DONE)   || '[]');
+let allChecks     = JSON.parse(localStorage.getItem(KEY_CHECKS) || '{}');
+let allDiary      = JSON.parse(localStorage.getItem(KEY_DIARY)  || '{}');
+let currentDay    = 1;
+
+function save() {
+  localStorage.setItem(KEY_DONE,   JSON.stringify(completedDays));
+  localStorage.setItem(KEY_CHECKS, JSON.stringify(allChecks));
+  localStorage.setItem(KEY_DIARY,  JSON.stringify(allDiary));
+}
+
+// ── SCHEDULE BUILDER ──────────────────────────────────────────────────────────
+function getSchedule(dayNum) {
+  const date = new Date(START);
+  date.setDate(date.getDate() + dayNum - 1);
+  const dow  = date.getDay(); // 0=Sun … 6=Sat
+  const week = dayNum <= 7 ? 1 : dayNum <= 14 ? 2 : 3;
+
+  const isMon = dow===1, isTue = dow===2, isWed = dow===3;
+  const isThu = dow===4, isFri = dow===5, isSat = dow===6, isSun = dow===0;
+  const isJJwithIce = isMon||isWed||isFri;
+  const isJJnoIce   = isSat;
+  const isGym       = isTue||isThu;
+
+  const coldDur = week===1 ? '2 min' : '3 min';
+  const iceDur  = week===1 ? '2 min' : week===2 ? '3 min' : '4 min';
+  const hasMed  = week>=2, hasJournal = week>=2;
+  const hasViz  = week>=3, hasPower   = week>=3;
+  const gymLoad = week===1 ? 'Foco em técnica.' : 'Aumentar carga 5-10% vs semana anterior.';
+
+  const items = [];
+  const add = (s, label, sub, tag) => items.push({s, label, sub, tag});
+
+  // ── MANHÃ (todos os dias)
+  add('Manhã', 'Acordar 07:00h', 'Horário fixo. Inclusive fim de semana. Âncora do circadiano.', 't-rest');
+  add('Manhã', 'Exposição solar 15 min — 07:05', 'Sem óculos escuros. Olhos abertos para o céu. Antes das 10h.', 't-body');
+  add('Manhã', 'Bíblia / Oração — 07:20', 'Gratidão e intenção para o dia. Reduz cortisol basal.', 't-spirit');
+  if (hasViz)   add('Manhã', 'Visualização — 5 min', 'Visualize a versão de você que já chegou onde quer chegar.', 't-mind');
+  if (hasPower) add('Manhã', 'Postura de poder — 2 min', 'Antes de qualquer situação de pressão. T +20%, cortisol -25%.', 't-mind');
+  add('Manhã', `Banho frio — ${coldDur} — 07:35`, 'Terminar o banho normal com frio total. Diário sem exceção.', 't-ice');
+  if (hasMed) add('Manhã', 'Meditação — 10 min — 07:45', 'Respiração focada. Reduz cortisol. Aumenta massa cinzenta pré-frontal.', 't-mind');
+  add('Manhã', 'Café preto sem açúcar — 08:30', 'Após 90 min acordado. Cortisol natural sobe primeiro.', 't-fuel');
+  add('Manhã', 'Café da manhã — 08:45', '3 ovos inteiros + ½ abacate + morango ou kiwi. D3+K2 e Ômega-3.', 't-fuel');
+
+  // ── TRABALHO
+  add('Trabalho', 'Bloco de trabalho principal — 09:30', 'Foco profundo. Celular silencioso. Sem redes sociais.', 't-mind');
+
+  // ── ESTUDO JJ (todos os dias)
+  add('Estudo de JJ', 'Estudo de Jiu-Jitsu — 30 min', isJJwithIce||isJJnoIce
+    ? 'Antes do treino: vídeo de posição, análise de rola, detalhes técnicos. Definir posição do dia.'
+    : 'Vídeo, análise de rola anterior, técnicas. Mesmo nos dias sem treino.', 't-jj');
+
+  // ── TREINO por dia
+  if (isJJwithIce) {
+    // Seg / Qua / Sex — JJ 12:30 + Sauna + Ice Bath
+    // Refeição finalizada 1h antes = até 11:30
+    add('Treino', 'Refeição pré-JJ finalizada até 11:30', 'Frango leve + arroz + legumes. Comer e terminar 1h antes do treino.', 't-fuel');
+    add('Treino', `Jiu-Jitsu — 12:30 (${isMon?'SEGUNDA':isWed?'QUARTA':'SEXTA'})`, 'Presença total nos rolas. Executar a posição definida no estudo.', 't-jj');
+    add('Treino', 'Sauna 2×15 min — pós JJ ≈14:05', '80-100°C. Dois rounds com 5 min de intervalo. GH +200-300%.', 't-sauna');
+    add('Treino', `Ice bath — ${iceDur} — pós sauna`, '8-12°C. Contraste térmico máximo após sauna. Norepinefrina +300-500%.', 't-ice');
+    add('Treino', 'Banho frio final — 1-2 min', 'Terminar SEMPRE no frio após ice bath.', 't-ice');
+    add('Treino', 'Refeição pós-treino — 15:00', `Carne vermelha${(isMon||isWed)?' ou fígado':''} + arroz + legumes. Proteína prioritária.`, 't-fuel');
+  } else if (isJJnoIce) {
+    // Sábado — JJ 11:00, refeição finalizada até 10:00
+    add('Treino', 'Refeição pré-JJ finalizada até 10:00', 'Banana + ovos ou frango bem leve. Terminar 1h antes do treino.', 't-fuel');
+    add('Treino', 'Jiu-Jitsu — 11:00 (SÁBADO)', 'Presença total nos rolas. Executar a posição definida no estudo.', 't-jj');
+    add('Treino', 'Sauna 2×15 min — pós JJ ≈12:30', '80-100°C. Dois rounds com 5 min de intervalo.', 't-sauna');
+    add('Treino', 'Banho frio pós-sauna — 2-3 min', 'Sem ice bath hoje. Terminar SEMPRE no frio.', 't-ice');
+    add('Treino', 'Refeição pós-treino — 13:30', 'Carne vermelha + arroz + legumes. Refeição completa.', 't-fuel');
+  } else if (isGym) {
+    // Ter / Qui — Musculação, sem ice bath
+    add('Treino', 'Almoço — 12:00', `Carne vermelha${isThu?' ou fígado':''} + arroz + legumes no azeite.`, 't-fuel');
+    add('Treino', `Musculação — 14:00 (${isTue?'TERÇA':'QUINTA'})`, `Agachamento, terra, supino, barra. ${gymLoad}`, 't-body');
+    add('Treino', 'JJ opcional — 15:00', 'Só se tiver boa recuperação. Não forçar.', 't-opt');
+  } else if (isSun) {
+    add('Domingo', 'Igreja — manhã', 'Conexão espiritual semanal. Comunidade reduz cortisol.', 't-spirit');
+    if (week>=2) add('Domingo', 'Contato com natureza — 2h', 'Parque, praia, trilha. Cortisol -15% em 2h ao ar livre.', 't-mind');
+    add('Domingo', 'Descanso ativo', 'Família, amigos, caminhada leve. Sem treino pesado.', 't-rest');
+  }
+
+  // ── TARDE
+  add('Tarde', 'Estudo de IA — 45 min — 16:00', '3-4x por semana. Aplicado ao negócio. Não consumo passivo.', 't-learn');
+  add('Tarde', 'Bloco de trabalho — 17:00', 'Negócio, networking, planejamento estratégico.', 't-mind');
+
+  // ── NOITE
+  add('Noite', 'Jantar — 20:00', 'Peixe ou frango + batata doce + folhas escuras.', 't-fuel');
+  if (hasJournal) add('Noite', 'Journaling — 5 min — 21:00', '3 vitórias do dia + 1 intenção para amanhã.', 't-mind');
+  add('Noite', 'Leitura 20-30 min — 21:10', '48 Laws of Power ou biografia. Livro físico, sem tela.', 't-learn');
+  add('Noite', 'Magnésio 400mg + Ashwagandha 600mg — 21:30', 'Sono profundo, T livre, cortisol noturno reduzido.', 't-fuel');
+  add('Noite', 'Sem tela — 21:45', 'Celular longe. Quarto escuro e fresco.', 't-rest');
+  add('Noite', 'Dormir até 23:00', '7h30 de sono até as 07:00. Consistência acima de tudo.', 't-rest');
+
+  // ── REGRAS ZERO
+  add('Regras Zero', '✓ Zero açúcar hoje', 'Sem exceção nos 21 dias.', 't-no');
+  add('Regras Zero', '✓ Zero álcool hoje', 'Sem exceção.', 't-no');
+  add('Regras Zero', '✓ Zero tabaco hoje', 'Sem exceção.', 't-no');
+  add('Regras Zero', '✓ Zero pornografia hoje', '21 dias para recalibrar dopamina e T. Sem exceção.', 't-no');
+  add('Regras Zero', '✓ Zero scroll passivo hoje', 'Redes sociais apenas com intenção definida.', 't-no');
+  add('Regras Zero', '✓ Somente pensamentos positivos hoje', 'Toda vez que surgir pensamento negativo ou limitante — redirecione. Não suprima, substitua.', 't-mind');
+  add('Regras Zero', '✓ Amar o próximo hoje', 'Paciência, generosidade e presença nas relações. Família, amigos, qualquer pessoa ao seu redor.', 't-spirit');
+
+  return items;
+}
+
+// ── BUILD GRID ──────────────────────────────────────────────────────────────
+function buildGrid() {
+  const grid = document.getElementById('dayGrid');
+  grid.innerHTML = '';
+  for (let i = 1; i <= 21; i++) {
+    const done = completedDays.includes(i);
+    const sel  = i === currentDay;
+    const d = new Date(START); d.setDate(d.getDate() + i - 1);
+    const lbl = d.toLocaleDateString('pt-BR', {day:'2-digit',month:'2-digit'});
+    const el = document.createElement('div');
+    el.className = 'day-dot'+(done?' completed':'')+(sel?' selected':'');
+    el.innerHTML = `<div class="dn">${i}</div><div class="dd">${lbl}</div><div class="dc">${done?'✓':''}</div>`;
+    el.onclick = () => { currentDay=i; renderAll(); };
+    grid.appendChild(el);
+  }
+}
+
+function buildProgress() {
+  const pct = Math.round((completedDays.length/21)*100);
+  document.getElementById('progFill').style.width = pct+'%';
+  document.getElementById('progText').textContent = `${completedDays.length} de 21 dias completos`;
+  document.getElementById('progPct').textContent = pct+'%';
+}
+
+// ── BUILD DETAIL ─────────────────────────────────────────────────────────────
+function buildDetail() {
+  const d = currentDay;
+  const date = new Date(START); date.setDate(date.getDate()+d-1);
+  const dow = date.getDay();
+  const isJJday = dow===1||dow===3||dow===5||dow===6;
+  const dateStr = date.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
+  const week = d<=7?1:d<=14?2:3;
+  const phase = week===1?'Semana 1 — Instalação':week===2?'Semana 2 — Intensificação':'Semana 3 — Consolidação';
+  const isDone = completedDays.includes(d);
+  const checks = allChecks[d]||[];
+  const diary  = allDiary[d]||{pos:'',pre:'',nota:0,melhorar:'',reflexao:''};
+  const items  = getSchedule(d);
+
+  // Group sections
+  const secs = {};
+  items.forEach((item,idx)=>{ if(!secs[item.s]) secs[item.s]=[]; secs[item.s].push({...item,idx}); });
+
+  let html = `
+    <div class="day-head">
+      <div>
+        <div class="day-title">DIA ${d} — ${dateStr.toUpperCase()}</div>
+        <div class="day-sub">${phase} &nbsp;·&nbsp; ${checks.length}/${items.length} itens</div>
+      </div>
+      <button class="done-btn ${isDone?'done':''}" onclick="toggleDone(${d})">${isDone?'✓ Dia concluído':'Marcar concluído'}</button>
+    </div>`;
+
+  Object.entries(secs).forEach(([sec, sItems])=>{
+    html += `<div><div class="sec-label">${sec}</div>`;
+    sItems.forEach(item=>{
+      const chk = checks.includes(item.idx);
+      html += `
+        <div class="chk ${chk?'done':''}" onclick="toggleCheck(${d},${item.idx})">
+          <div class="chk-box">${chk?'✓':''}</div>
+          <div><span class="ct">${item.label}</span><span class="cs">${item.sub}</span></div>
+          <div class="tag ${item.tag}">${item.tag.replace('t-','')}</div>
+        </div>`;
+    });
+    html += `</div>`;
+  });
+
+  // JJ DIARY — only on JJ days
+  if (isJJday) {
+    html += `
+    <div class="jj-diary">
+      <div class="jj-diary-title">🥋 Diário de Jiu-Jitsu — Dia ${d}</div>
+
+      <div class="diary-row">
+        <div class="diary-field full">
+          <div class="diary-label">Posição que vou testar hoje (definir ANTES do treino)</div>
+          <textarea class="diary-textarea" id="d-pos-${d}" placeholder="Ex: guarda aranha, raspagem de x-guard, finalização de triângulo..." rows="2">${diary.pos||''}</textarea>
+        </div>
+      </div>
+
+      <div class="diary-row">
+        <div class="diary-field full">
+          <div class="diary-label">Mentalização pré-rola (presença, intenção)</div>
+          <textarea class="diary-textarea" id="d-pre-${d}" placeholder="Como quero estar mentalmente hoje. O que vou focar. Como vou reagir à pressão..." rows="2">${diary.pre||''}</textarea>
+        </div>
+      </div>
+
+      <div class="diary-row">
+        <div class="diary-field full">
+          <div class="diary-label">Nota do treino de hoje — 0 a 10</div>
+          <div class="rating-wrap" id="rating-${d}">
+            ${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="rating-btn ${diary.nota===n&&diary.nota_set?'selected':''}" onclick="setRating(${d},${n})">${n}</button>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="diary-row">
+        <div class="diary-field full">
+          <div class="diary-label">O que melhorar — pontos técnicos do treino de hoje</div>
+          <textarea class="diary-textarea" id="d-mel-${d}" placeholder="Posição que travou, timing errado, base fraca, falta de fluidez em transições..." rows="3">${diary.melhorar||''}</textarea>
+        </div>
+      </div>
+
+      <div class="diary-row">
+        <div class="diary-field full">
+          <div class="diary-label">Reflexão pós-rola</div>
+          <textarea class="diary-textarea" id="d-ref-${d}" placeholder="Como foi a presença? Executei a posição planejada? O que surpreendeu? O que repito amanhã?" rows="3">${diary.reflexao||''}</textarea>
+        </div>
+      </div>
+
+      <button class="save-btn" onclick="saveDiary(${d})">Salvar diário do dia ${d}</button>
+      <div class="save-confirm" id="save-ok-${d}">✓ Salvo com sucesso</div>
+    </div>`;
+  }
+
+  document.getElementById('dayDetail').innerHTML = html;
+  document.getElementById('btnPrev').disabled = d===1;
+  document.getElementById('btnNext').disabled = d===21;
+}
+
+// ── DIARY ────────────────────────────────────────────────────────────────────
+function setRating(day, n) {
+  if (!allDiary[day]) allDiary[day] = {};
+  allDiary[day].nota = n;
+  allDiary[day].nota_set = true;
+  save();
+  // Update buttons without full rebuild
+  const wrap = document.getElementById('rating-'+day);
+  if (wrap) wrap.querySelectorAll('.rating-btn').forEach((btn,i)=>{
+    btn.classList.toggle('selected', i===n);
+  });
+}
+
+function saveDiary(day) {
+  if (!allDiary[day]) allDiary[day]={};
+  const get = id => { const el=document.getElementById(id); return el?el.value:''; };
+  allDiary[day].pos      = get(`d-pos-${day}`);
+  allDiary[day].pre      = get(`d-pre-${day}`);
+  allDiary[day].melhorar = get(`d-mel-${day}`);
+  allDiary[day].reflexao = get(`d-ref-${day}`);
+  save();
+  const ok = document.getElementById('save-ok-'+day);
+  if (ok) { ok.classList.add('show'); setTimeout(()=>ok.classList.remove('show'),2500); }
+}
+
+// ── ACTIONS ──────────────────────────────────────────────────────────────────
+function toggleCheck(day, idx) {
+  if (!allChecks[day]) allChecks[day]=[];
+  const arr=allChecks[day], i=arr.indexOf(idx);
+  if (i>-1) arr.splice(i,1); else arr.push(idx);
+  save(); buildDetail(); buildGrid();
+}
+
+function toggleDone(day) {
+  const i=completedDays.indexOf(day);
+  if (i>-1) completedDays.splice(i,1); else completedDays.push(day);
+  save(); renderAll();
+}
+
+function navigateDay(dir) {
+  currentDay=Math.max(1,Math.min(21,currentDay+dir));
+  renderAll();
+}
+
+function renderAll() { buildGrid(); buildProgress(); buildDetail(); }
+
+function showView(view,btn) {
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+view).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+const today = new Date();
+for (let i=1;i<=21;i++) {
+  const d=new Date(START); d.setDate(d.getDate()+i-1);
+  if (d.toDateString()===today.toDateString()) { currentDay=i; break; }
+}
+renderAll();
+</script>
+</body>
+</html>
